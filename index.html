@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC 10~15분 모바일 학습</title>
+<style>
+:root{
+  --bg:#0b1220;
+  --panel:#101a2e;
+  --card:#121f38;
+  --muted:#9db0d1;
+  --text:#eaf0ff;
+  --brand:#6ee7ff;
+  --brand2:#7c6dff;
+  --good:#34d399;
+  --bad:#fb7185;
+  --warn:#fbbf24;
+  --border:rgba(255,255,255,.10);
+  --shadow: 0 12px 28px rgba(0,0,0,.35);
+  --radius:16px;
+}
+*{ box-sizing:border-box; }
+html, body { height:100%; }
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, sans-serif;
+  background: radial-gradient(1200px 800px at 20% 0%, rgba(124,109,255,.25), transparent 55%),
+              radial-gradient(1000px 700px at 90% 20%, rgba(110,231,255,.20), transparent 55%),
+              linear-gradient(180deg, var(--bg), #070b14 70%);
+  color:var(--text);
+}
+a{ color:inherit; }
+.wrap{
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 14px 28px;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.brand{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.brand h1{
+  margin:0;
+  font-size: 18px;
+  line-height:1.2;
+  letter-spacing:.2px;
+}
+.brand .sub{
+  font-size:12px;
+  color:var(--muted);
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255,255,255,.04);
+  box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  white-space:nowrap;
+}
+.grid{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:12px;
+}
+@media (min-width: 820px){
+  .grid{ grid-template-columns: 1.15fr .85fr; align-items:start; }
+}
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+.card h2, .card h3{
+  margin:0 0 10px 0;
+  font-size:14px;
+  color: rgba(234,240,255,.92);
+  letter-spacing:.2px;
+}
+.row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.row.between{ justify-content:space-between; }
+.muted{ color:var(--muted); }
+.tiny{ font-size:12px; }
+.btn{
+  -webkit-tap-highlight-color: transparent;
+  appearance:none;
+  border:none;
+  cursor:pointer;
+  padding: 14px 14px;
+  border-radius: 14px;
+  font-weight:700;
+  font-size: 15px;
+  color: var(--text);
+  background: rgba(255,255,255,.08);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  min-height: 48px;
+}
+.btn:active{ transform: translateY(1px); }
+.btn.primary{
+  background: linear-gradient(135deg, rgba(110,231,255,.22), rgba(124,109,255,.22));
+  border-color: rgba(110,231,255,.25);
+}
+.btn.good{
+  background: rgba(52,211,153,.14);
+  border-color: rgba(52,211,153,.28);
+}
+.btn.bad{
+  background: rgba(251,113,133,.14);
+  border-color: rgba(251,113,133,.30);
+}
+.btn.warn{
+  background: rgba(251,191,36,.12);
+  border-color: rgba(251,191,36,.26);
+}
+.btn.ghost{
+  background: rgba(255,255,255,.04);
+}
+.btn.full{ width:100%; justify-content:center; display:inline-flex; }
+.btn.small{ padding:10px 12px; min-height:40px; font-size:13px; border-radius:12px; }
+.btn:disabled{ opacity:.55; cursor:not-allowed; }
+.timer{
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  letter-spacing:.2px;
+  font-weight:900;
+}
+.progress{
+  height:10px;
+  width:100%;
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border);
+  overflow:hidden;
+}
+.progress > div{
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg, rgba(110,231,255,.9), rgba(124,109,255,.9));
+}
+.qtype{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:999px;
+  background: rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  color: rgba(234,240,255,.92);
+  font-size:12px;
+  font-weight:800;
+}
+.qbox{
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(0,0,0,.18);
+  border: 1px solid rgba(255,255,255,.08);
+}
+.qtext{
+  font-size: 16px;
+  line-height: 1.45;
+  margin:0;
+}
+.passage{
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(234,240,255,.88);
+  margin: 0 0 10px 0;
+  white-space: pre-wrap;
+}
+.choices{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+@media (min-width: 520px){
+  .choices.two{ grid-template-columns: 1fr 1fr; }
+}
+.choiceBtn{
+  text-align:left;
+  width:100%;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:10px;
+  line-height:1.25;
+}
+.kbd{
+  flex:0 0 auto;
+  width:28px;
+  height:28px;
+  border-radius:10px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  color: rgba(234,240,255,.92);
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+}
+.result{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.04);
+}
+.result.good{ border-color: rgba(52,211,153,.30); background: rgba(52,211,153,.10); }
+.result.bad{ border-color: rgba(251,113,133,.32); background: rgba(251,113,133,.10); }
+.mono{ font-variant-numeric: tabular-nums; }
+.hr{
+  height:1px; background: rgba(255,255,255,.08); margin:12px 0;
+}
+.statGrid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px;
+}
+.stat{
+  padding:12px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.04);
+}
+.stat .label{ font-size:12px; color: var(--muted); }
+.stat .value{ font-size:18px; font-weight:900; margin-top:6px; }
+.tag{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  font-size:12px;
+  color: rgba(234,240,255,.9);
+}
+.toast{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: rgba(10,16,30,.92);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow: var(--shadow);
+  padding: 10px 12px;
+  border-radius: 14px;
+  max-width: min(520px, calc(100vw - 24px));
+  width: max-content;
+  color: rgba(234,240,255,.95);
+  opacity: 0;
+  pointer-events:none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show{ opacity: 1; transform: translateX(-50%) translateY(-2px); }
+select, input[type="number"]{
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 14px;
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.05);
+  color: var(--text);
+  outline: none;
+}
+.formGrid{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:10px;
+}
+@media (min-width: 520px){
+  .formGrid{ grid-template-columns: 1fr 1fr; }
+}
+.footerHint{
+  margin-top:10px;
+  color: rgba(157,176,209,.92);
+  font-size: 12px;
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>TOEIC 10~15분 모바일 학습</h1>
+      <div class="sub">Part 2 (LC) · Part 5 · Part 7 · 랜덤 세트 · 점수 기록 · 오답 복습</div>
+    </div>
+    <div class="pill">
+      <span class="muted tiny">오늘</span>
+      <span id="todayKey" class="mono tiny">-</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" id="studyCard">
+      <div class="row between">
+        <div class="row">
+          <span class="qtype" id="qType">-</span>
+          <span class="tag" id="qMeta">문제 0 / 0</span>
+        </div>
+        <div class="row">
+          <button class="btn small ghost" id="btnSpeak" type="button" title="LC 음성 재생" disabled>🔊 듣기</button>
+          <button class="btn small ghost" id="btnRepeatWrong" type="button" title="오답만 다시" disabled>오답만</button>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="qbox" id="qBox">
+        <p class="passage" id="passage" style="display:none;"></p>
+        <p class="qtext" id="questionText">세트를 생성해 주세요.</p>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="result" id="result" style="display:none;"></div>
+
+      <div class="hr"></div>
+
+      <div class="row between">
+        <button class="btn ghost" id="btnPrev" type="button" disabled>이전</button>
+        <div class="row" style="flex:1; min-width: 220px;">
+          <div class="progress" aria-label="진행률">
+            <div id="progressFill"></div>
+          </div>
+        </div>
+        <button class="btn primary" id="btnNext" type="button" disabled>다음</button>
+      </div>
+
+      <div class="footerHint">
+        - **LC(Part 2)**는 브라우저 TTS로 재생됩니다. 기기에서 무음 모드/권한/음성 엔진 상태에 따라 소리가 안 날 수 있어요.<br>
+        - 점수/오답은 이 브라우저에 자동 저장됩니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>집중 유지 타이머</h2>
+      <div class="row between">
+        <div>
+          <div class="timer"><span id="timeLeft" class="mono">12:00</span></div>
+          <div class="muted tiny">추천: 10~15분 (기본 12분)</div>
+        </div>
+        <div class="pill">
+          <span class="muted tiny">상태</span>
+          <span id="timerState" class="tiny">대기</span>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="formGrid">
+        <div>
+          <div class="muted tiny" style="margin:0 0 6px 2px;">학습 시간(분)</div>
+          <select id="minutesSelect" aria-label="학습 시간(분)">
+            <option value="10">10분</option>
+            <option value="12" selected>12분</option>
+            <option value="15">15분</option>
+          </select>
+        </div>
+        <div>
+          <div class="muted tiny" style="margin:0 0 6px 2px;">세트 구성(추천)</div>
+          <select id="setPreset" aria-label="세트 구성">
+            <option value="balanced" selected>밸런스(Part2 5문항, Part5 6문항, Part7 2문항)</option>
+            <option value="lcHeavy">LC 중심(Part2 8문항, Part5 4문항, Part7 1문항)</option>
+            <option value="rcHeavy">RC 중심(Part2 3문항, Part5 8문항, Part7 2문항)</option>
+          </select>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn primary full" id="btnStartSession" type="button">오늘의 랜덤 세트 시작</button>
+        <button class="btn full ghost" id="btnToggleTimer" type="button" disabled>타이머 시작</button>
+        <button class="btn full ghost" id="btnResetTimer" type="button" disabled>타이머 리셋</button>
+      </div>
+
+      <div class="hr"></div>
+      <h2>오늘 성적 & 기록</h2>
+      <div class="statGrid">
+        <div class="stat">
+          <div class="label">오늘 점수(정답/총문항)</div>
+          <div class="value"><span id="todayScore">0</span> / <span id="todayTotal">0</span></div>
+        </div>
+        <div class="stat">
+          <div class="label">오답(복습 가능)</div>
+          <div class="value"><span id="wrongCount">0</span> 문항</div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="btn warn full" id="btnReviewWrong" type="button">틀린 문제 복습</button>
+        <button class="btn bad full" id="btnClearHistory" type="button" title="점수/오답 초기화">기록 초기화</button>
+      </div>
+      <div class="footerHint">
+        - “틀린 문제 복습”은 최근 오답 목록에서 랜덤으로 다시 내줍니다.<br>
+        - 기록 초기화는 이 기기/브라우저에 저장된 데이터만 삭제합니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Utils ----------
+  const $ = (id) => document.getElementById(id);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const formatMMSS = (sec) => `${Math.floor(sec / 60)}:${pad2(sec % 60)}`;
+  const todayKey = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  })();
+  $("todayKey").textContent = todayKey;
+
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    window.clearTimeout(toast._t);
+    toast._t = window.setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // ---------- Storage ----------
+  const STORAGE_KEY = "toeic_mobile_v1";
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { days: {}, wrongBank: {} };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") throw new Error("bad store");
+      parsed.days ??= {};
+      parsed.wrongBank ??= {};
+      return parsed;
+    } catch {
+      return { days: {}, wrongBank: {} };
+    }
+  }
+  function saveStore(s) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  }
+  const store = loadStore();
+
+  // ---------- Question bank ----------
+  // Note: 실전 기출이 아닌 "유사 형식" 학습용 예문입니다.
+  // id는 고정이어야 오답/기록이 유지됩니다.
+  const BANK = {
+    p2: [
+      { id: "p2_001", part: 2, prompt: "Where is the shipping department?", choices: ["On the third floor.", "Because it was delayed.", "Yes, I shipped it."], answer: 0 },
+      { id: "p2_002", part: 2, prompt: "When will the report be ready?", choices: ["By tomorrow afternoon.", "At the front desk.", "It was very detailed."], answer: 0 },
+      { id: "p2_003", part: 2, prompt: "Did you reserve the conference room?", choices: ["No, I forgot to.", "In the conference room.", "The meeting was helpful."], answer: 0 },
+      { id: "p2_004", part: 2, prompt: "Who is in charge of customer support?", choices: ["Ms. Lee handles it.", "On weekdays only.", "It supports new features."], answer: 0 },
+      { id: "p2_005", part: 2, prompt: "How often do you update the inventory list?", choices: ["Every Friday.", "In the storage area.", "Yes, it's accurate."], answer: 0 },
+      { id: "p2_006", part: 2, prompt: "Why was the delivery rescheduled?", choices: ["Due to bad weather.", "At the loading dock.", "Yes, we scheduled it."], answer: 0 },
+      { id: "p2_007", part: 2, prompt: "Can you send me the revised invoice?", choices: ["Sure, I’ll email it.", "It was expensive.", "At noon yesterday."], answer: 0 },
+      { id: "p2_008", part: 2, prompt: "Which train should I take to City Hall?", choices: ["Take the blue line.", "It was crowded.", "Yes, I can."], answer: 0 }
+    ],
+    p5: [
+      { id: "p5_001", part: 5, stem: "All visitors must ___ at the reception desk before entering.", choices: ["sign in", "to sign", "signing", "signed"], answer: 0, explain: "must + 동사원형" },
+      { id: "p5_002", part: 5, stem: "The manager will review the proposal ___ the budget is approved.", choices: ["once", "because", "although", "unless"], answer: 0, explain: "once = ~하자마자/~하면(조건)" },
+      { id: "p5_003", part: 5, stem: "Mr. Kim is responsible for ___ the monthly sales figures.", choices: ["analyze", "analysis", "analyzing", "analyzed"], answer: 2, explain: "for + V-ing" },
+      { id: "p5_004", part: 5, stem: "Please submit the application no later than ___ Friday.", choices: ["at", "on", "in", "by"], answer: 3, explain: "기한: by" },
+      { id: "p5_005", part: 5, stem: "The new software is designed to run more ___.", choices: ["efficient", "efficiently", "efficiency", "efficientness"], answer: 1, explain: "동사(run) 수식: 부사" },
+      { id: "p5_006", part: 5, stem: "Employees are encouraged to keep their passwords ___.", choices: ["secure", "securely", "security", "securing"], answer: 0, explain: "keep + O + 형용사" },
+      { id: "p5_007", part: 5, stem: "The meeting was postponed ___ a scheduling conflict.", choices: ["because", "because of", "so", "despite"], answer: 1, explain: "because of + 명사" },
+      { id: "p5_008", part: 5, stem: "The brochure provides information about the hotel's ___ amenities.", choices: ["variety", "various", "vary", "variedly"], answer: 1, explain: "명사(amenities) 수식: 형용사 various" },
+      { id: "p5_009", part: 5, stem: "If you have any questions, please contact our office ___ email.", choices: ["by", "at", "with", "for"], answer: 0, explain: "by email" },
+      { id: "p5_010", part: 5, stem: "The company will expand its operations to meet growing ___.", choices: ["demand", "demands", "demanding", "demanded"], answer: 0, explain: "growing demand(수요) 일반적으로 단수" }
+    ],
+    p7: [
+      {
+        id: "p7_001",
+        part: 7,
+        passage:
+`[Notice]
+
+Due to electrical maintenance, the Riverside Branch will close early on Thursday.
+We will stop accepting new service requests at 3:30 P.M., and the branch will close at 4:00 P.M.
+For urgent assistance, please call our customer hotline.`,
+        question: "Why will the Riverside Branch close early?",
+        choices: ["A staff meeting", "Electrical maintenance", "A holiday schedule", "A software upgrade"],
+        answer: 1,
+        explain: "공지 첫 문장에 electrical maintenance라고 명시"
+      },
+      {
+        id: "p7_002",
+        part: 7,
+        passage:
+`[Email]
+
+Hi Jordan,
+
+Thanks for sending the draft advertisement. The layout looks great.
+Could you replace the product photo on page 2 with the updated image attached?
+Also, please confirm the final printing date with the vendor.
+
+Best,
+Mina`,
+        question: "What does Mina ask Jordan to do?",
+        choices: ["Change a product photo", "Cancel the advertisement", "Write a new layout", "Approve the vendor contract"],
+        answer: 0,
+        explain: "replace the product photo on page 2"
+      },
+      {
+        id: "p7_003",
+        part: 7,
+        passage:
+`[Article]
+
+The City Library will introduce a new digital borrowing system next month.
+Members will be able to borrow e-books using their library card numbers and a mobile application.
+Training sessions will be offered on Saturday mornings.`,
+        question: "When will training sessions be offered?",
+        choices: ["Every weekday morning", "Saturday mornings", "Next month only", "On Friday evenings"],
+        answer: 1,
+        explain: "마지막 문장"
+      }
+    ]
+  };
+
+  function pickRandom(arr, n) {
+    const a = arr.slice();
+    // Fisher-Yates shuffle
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a.slice(0, Math.min(n, a.length));
+  }
+
+  // ---------- Session state ----------
+  const state = {
+    mode: "idle", // idle | session | reviewWrong
+    set: [],
+    idx: 0,
+    answered: {}, // qid -> { chosen, correct }
+    wrongInSet: new Set(),
+    timer: { totalSec: 12 * 60, leftSec: 12 * 60, running: false, t: null }
+  };
+
+  // ---------- Elements ----------
+  const el = {
+    qType: $("qType"),
+    qMeta: $("qMeta"),
+    passage: $("passage"),
+    questionText: $("questionText"),
+    choices: $("choices"),
+    result: $("result"),
+    btnPrev: $("btnPrev"),
+    btnNext: $("btnNext"),
+    btnSpeak: $("btnSpeak"),
+    btnRepeatWrong: $("btnRepeatWrong"),
+    progressFill: $("progressFill"),
+    timeLeft: $("timeLeft"),
+    timerState: $("timerState"),
+    minutesSelect: $("minutesSelect"),
+    setPreset: $("setPreset"),
+    btnStartSession: $("btnStartSession"),
+    btnToggleTimer: $("btnToggleTimer"),
+    btnResetTimer: $("btnResetTimer"),
+    todayScore: $("todayScore"),
+    todayTotal: $("todayTotal"),
+    wrongCount: $("wrongCount"),
+    btnReviewWrong: $("btnReviewWrong"),
+    btnClearHistory: $("btnClearHistory")
+  };
+
+  // ---------- Timer ----------
+  function setTimerMinutes(min) {
+    const total = Math.max(1, Math.floor(min)) * 60;
+    state.timer.totalSec = total;
+    state.timer.leftSec = total;
+    renderTimer();
+  }
+  function renderTimer() {
+    el.timeLeft.textContent = formatMMSS(state.timer.leftSec);
+    el.timerState.textContent = state.timer.running ? "진행 중" : (state.timer.leftSec === state.timer.totalSec ? "대기" : "일시정지");
+  }
+  function stopTimer() {
+    state.timer.running = false;
+    if (state.timer.t) window.clearInterval(state.timer.t);
+    state.timer.t = null;
+    el.btnToggleTimer.textContent = "타이머 시작";
+    renderTimer();
+  }
+  function startTimer() {
+    if (state.timer.running) return;
+    state.timer.running = true;
+    el.btnToggleTimer.textContent = "일시정지";
+    renderTimer();
+    state.timer.t = window.setInterval(() => {
+      state.timer.leftSec = Math.max(0, state.timer.leftSec - 1);
+      renderTimer();
+      if (state.timer.leftSec <= 0) {
+        stopTimer();
+        toast("타이머 종료! 오늘 세트 마무리해요.");
+      }
+    }, 1000);
+  }
+  function toggleTimer() {
+    if (!state.timer.running) startTimer();
+    else stopTimer();
+  }
+  function resetTimer() {
+    stopTimer();
+    state.timer.leftSec = state.timer.totalSec;
+    renderTimer();
+    toast("타이머를 리셋했어요.");
+  }
+
+  // ---------- Speech (LC Part 2) ----------
+  function canSpeak() {
+    return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  }
+  function speakEnglish(text) {
+    if (!canSpeak()) {
+      toast("이 브라우저는 음성 재생(TTS)을 지원하지 않아요.");
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.95;
+      u.pitch = 1.0;
+      u.volume = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch {
+      toast("음성 재생에 실패했어요. (기기 설정을 확인해 주세요)");
+    }
+  }
+
+  // ---------- Scoring / history ----------
+  function ensureToday() {
+    store.days[todayKey] ??= {
+      attempts: 0,
+      correct: 0,
+      total: 0,
+      wrongIds: []
+    };
+    return store.days[todayKey];
+  }
+  function addWrong(q) {
+    store.wrongBank[q.id] = {
+      q,
+      lastWrongAt: Date.now(),
+      wrongCount: (store.wrongBank[q.id]?.wrongCount ?? 0) + 1
+    };
+  }
+  function removeWrong(qid) {
+    // 맞힌 경우 오답뱅크에서 제거 (완전 삭제가 싫으면 주석 처리)
+    delete store.wrongBank[qid];
+  }
+  function updateScoreUI() {
+    const t = ensureToday();
+    el.todayScore.textContent = String(t.correct);
+    el.todayTotal.textContent = String(t.total);
+    el.wrongCount.textContent = String(Object.keys(store.wrongBank).length);
+  }
+
+  // ---------- Session generation ----------
+  function presetCounts(preset) {
+    if (preset === "lcHeavy") return { p2: 8, p5: 4, p7: 1 };
+    if (preset === "rcHeavy") return { p2: 3, p5: 8, p7: 2 };
+    return { p2: 5, p5: 6, p7: 2 }; // balanced
+  }
+
+  function buildSetFromBank(counts) {
+    const set = [
+      ...pickRandom(BANK.p2, counts.p2).map(q => ({ ...q, _type: "p2" })),
+      ...pickRandom(BANK.p5, counts.p5).map(q => ({ ...q, _type: "p5" })),
+      ...pickRandom(BANK.p7, counts.p7).map(q => ({ ...q, _type: "p7" }))
+    ];
+    // 섞어서 파트가 번갈아 나오게
+    return pickRandom(set, set.length);
+  }
+
+  function startNewSession() {
+    const minutes = Number(el.minutesSelect.value || "12");
+    setTimerMinutes(minutes);
+
+    const counts = presetCounts(el.setPreset.value);
+    state.mode = "session";
+    state.set = buildSetFromBank(counts);
+    state.idx = 0;
+    state.answered = {};
+    state.wrongInSet = new Set();
+
+    const t = ensureToday();
+    t.attempts += 1;
+    saveStore(store);
+    updateScoreUI();
+
+    el.btnToggleTimer.disabled = false;
+    el.btnResetTimer.disabled = false;
+    el.btnNext.disabled = false;
+    el.btnPrev.disabled = false;
+    toast("랜덤 세트를 생성했어요. 타이머를 켜고 시작해요.");
+    render();
+  }
+
+  function startWrongReview() {
+    const ids = Object.keys(store.wrongBank);
+    if (ids.length === 0) {
+      toast("오답이 없어요. 오늘 세트를 먼저 풀어보세요.");
+      return;
+    }
+    const pool = ids.map(id => store.wrongBank[id].q);
+    const n = Math.min(12, pool.length);
+    state.mode = "reviewWrong";
+    state.set = pickRandom(pool, n).map(q => ({ ...q, _type: q.part === 2 ? "p2" : q.part === 5 ? "p5" : "p7" }));
+    state.idx = 0;
+    state.answered = {};
+    state.wrongInSet = new Set();
+    el.btnNext.disabled = false;
+    el.btnPrev.disabled = false;
+    toast("오답 복습 세트를 시작했어요.");
+    render();
+  }
+
+  // ---------- Rendering ----------
+  function currentQ() {
+    return state.set[state.idx] ?? null;
+  }
+
+  function partLabel(q) {
+    if (!q) return "-";
+    if (q._type === "p2") return "Part 2 · LC";
+    if (q._type === "p5") return "Part 5 · 문법/어휘";
+    return "Part 7 · 독해";
+  }
+
+  function renderHeader() {
+    const q = currentQ();
+    const total = state.set.length || 0;
+    const idx1 = total ? state.idx + 1 : 0;
+    el.qType.textContent = state.mode === "reviewWrong" ? `${partLabel(q)} · 오답복습` : partLabel(q);
+    el.qMeta.textContent = `문제 ${idx1} / ${total}`;
+    const pct = total ? Math.round((state.idx / Math.max(1, total - 1)) * 100) : 0;
+    el.progressFill.style.width = `${pct}%`;
+  }
+
+  function renderQuestion() {
+    const q = currentQ();
+    el.result.style.display = "none";
+    el.result.className = "result";
+    el.choices.innerHTML = "";
+    el.passage.style.display = "none";
+    el.btnSpeak.disabled = true;
+
+    if (!q) {
+      el.questionText.textContent = "세트를 생성해 주세요.";
+      return;
+    }
+
+    if (q._type === "p2") {
+      el.questionText.textContent = q.prompt;
+      el.btnSpeak.disabled = false;
+      const labels = ["A", "B", "C"];
+      q.choices.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn choiceBtn";
+        b.innerHTML = `<span class="kbd">${labels[i]}</span><span>${c}</span>`;
+        b.addEventListener("click", () => choose(i));
+        el.choices.appendChild(b);
+      });
+    } else if (q._type === "p5") {
+      el.questionText.textContent = q.stem;
+      el.choices.classList.add("two");
+      const labels = ["A", "B", "C", "D"];
+      q.choices.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn choiceBtn";
+        b.innerHTML = `<span class="kbd">${labels[i]}</span><span>${c}</span>`;
+        b.addEventListener("click", () => choose(i));
+        el.choices.appendChild(b);
+      });
+    } else {
+      el.passage.style.display = "block";
+      el.passage.textContent = q.passage;
+      el.questionText.textContent = `Q. ${q.question}`;
+      const labels = ["A", "B", "C", "D"];
+      q.choices.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn choiceBtn";
+        b.innerHTML = `<span class="kbd">${labels[i]}</span><span>${c}</span>`;
+        b.addEventListener("click", () => choose(i));
+        el.choices.appendChild(b);
+      });
+    }
+
+    el.btnRepeatWrong.disabled = state.wrongInSet.size === 0;
+  }
+
+  function renderNav() {
+    const total = state.set.length;
+    el.btnPrev.disabled = !(total && state.idx > 0);
+    el.btnNext.disabled = !(total && state.idx < total - 1);
+    if (total && state.idx === total - 1) el.btnNext.textContent = "마무리";
+    else el.btnNext.textContent = "다음";
+  }
+
+  function render() {
+    renderHeader();
+    renderQuestion();
+    renderNav();
+    updateScoreUI();
+  }
+
+  // ---------- Answering ----------
+  function choose(choiceIdx) {
+    const q = currentQ();
+    if (!q) return;
+    const key = q.id;
+    if (state.answered[key]) {
+      toast("이미 답했어요. 다음으로 넘어가세요.");
+      return;
+    }
+    const correct = choiceIdx === q.answer;
+    state.answered[key] = { chosen: choiceIdx, correct };
+
+    const t = ensureToday();
+    t.total += 1;
+    if (correct) t.correct += 1;
+
+    if (!correct) {
+      state.wrongInSet.add(q.id);
+      t.wrongIds = Array.from(new Set([...(t.wrongIds ?? []), q.id]));
+      addWrong(q);
+    } else {
+      // 맞힌 문제는 오답뱅크에서 제거
+      removeWrong(q.id);
+    }
+
+    saveStore(store);
+    updateScoreUI();
+
+    // Show result
+    el.result.style.display = "block";
+    const ansLabel = ["A", "B", "C", "D"][q.answer] ?? "";
+    const chosenLabel = ["A", "B", "C", "D"][choiceIdx] ?? "";
+    const explain = q.explain ? `<div class="muted tiny" style="margin-top:6px;">힌트: ${q.explain}</div>` : "";
+
+    if (correct) {
+      el.result.classList.add("good");
+      el.result.innerHTML = `<b>정답!</b> (${chosenLabel})${explain}`;
+      toast("정답!");
+    } else {
+      el.result.classList.add("bad");
+      el.result.innerHTML = `<b>오답</b> (선택 ${chosenLabel} · 정답 ${ansLabel})${explain}`;
+      toast("오답. 오답노트에 저장했어요.");
+    }
+
+    el.btnRepeatWrong.disabled = state.wrongInSet.size === 0;
+  }
+
+  // ---------- Events ----------
+  el.btnStartSession.addEventListener("click", startNewSession);
+  el.btnToggleTimer.addEventListener("click", toggleTimer);
+  el.btnResetTimer.addEventListener("click", resetTimer);
+
+  el.minutesSelect.addEventListener("change", () => {
+    const minutes = Number(el.minutesSelect.value || "12");
+    setTimerMinutes(minutes);
+    toast(`학습 시간을 ${minutes}분으로 설정했어요.`);
+  });
+
+  el.btnSpeak.addEventListener("click", () => {
+    const q = currentQ();
+    if (!q || q._type !== "p2") return;
+    const text = `${q.prompt} ... A. ${q.choices[0]} ... B. ${q.choices[1]} ... C. ${q.choices[2]}`;
+    speakEnglish(text);
+  });
+
+  el.btnPrev.addEventListener("click", () => {
+    if (state.idx <= 0) return;
+    state.idx -= 1;
+    render();
+  });
+
+  el.btnNext.addEventListener("click", () => {
+    const total = state.set.length;
+    if (!total) return;
+    if (state.idx < total - 1) {
+      state.idx += 1;
+      render();
+      return;
+    }
+    // finish
+    const answeredCount = Object.keys(state.answered).length;
+    toast(`오늘 세트 끝! (${answeredCount}/${total} 문항 풀이)`);
+    // 진행률 100%
+    el.progressFill.style.width = "100%";
+  });
+
+  el.btnReviewWrong.addEventListener("click", startWrongReview);
+
+  el.btnRepeatWrong.addEventListener("click", () => {
+    if (state.wrongInSet.size === 0) {
+      toast("이 세트에서 오답이 아직 없어요.");
+      return;
+    }
+    // 현재 세트 오답만으로 새 mini-set 만들기
+    const wrongIds = Array.from(state.wrongInSet);
+    const pool = wrongIds.map(id => store.wrongBank[id]?.q).filter(Boolean);
+    if (pool.length === 0) {
+      toast("오답 목록을 찾지 못했어요.");
+      return;
+    }
+    state.mode = "reviewWrong";
+    state.set = pickRandom(pool, Math.min(pool.length, 10)).map(q => ({ ...q, _type: q.part === 2 ? "p2" : q.part === 5 ? "p5" : "p7" }));
+    state.idx = 0;
+    state.answered = {};
+    state.wrongInSet = new Set();
+    toast("이 세트 오답만 모아서 다시 풀어요.");
+    render();
+  });
+
+  el.btnClearHistory.addEventListener("click", () => {
+    const ok = window.confirm("점수/오답 기록을 모두 초기화할까요?");
+    if (!ok) return;
+    localStorage.removeItem(STORAGE_KEY);
+    toast("기록을 초기화했어요. 새로고침하면 초기 상태로 돌아갑니다.");
+    // 화면은 즉시 반영
+    store.days = {};
+    store.wrongBank = {};
+    updateScoreUI();
+  });
+
+  // ---------- Init ----------
+  setTimerMinutes(Number(el.minutesSelect.value || "12"));
+  updateScoreUI();
+  renderTimer();
+  render();
+
+  // 유저가 첫 클릭 전에 음성 재생 버튼을 눌러도 안내
+  if (!canSpeak()) {
+    toast("안내: 이 브라우저는 LC 음성(TTS) 기능이 제한될 수 있어요.");
+  }
+})();
+</script>
+
+</body>
+</html>
