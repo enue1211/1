@@ -169,6 +169,24 @@ a{ color:inherit; }
   background: rgba(0,0,0,.18);
   border: 1px solid rgba(255,255,255,.08);
 }
+.studyFlex{
+  display:flex;
+  flex-direction:column;
+  min-height: min(780px, 78vh);
+}
+.qboxFixed{
+  flex: 1 1 auto;
+  overflow:auto;
+  max-height: 52vh;
+}
+.navSticky{
+  position: sticky;
+  bottom: 0;
+  padding-top: 10px;
+  background: linear-gradient(180deg, rgba(11,18,32,0), rgba(11,18,32,.72) 18%, rgba(11,18,32,.92));
+  backdrop-filter: blur(8px);
+}
+.navSticky .row{ padding-bottom: 4px; }
 .qtext{
   font-size: 16px;
   line-height: 1.45;
@@ -296,7 +314,7 @@ select, input[type="number"]{
   <div class="topbar">
     <div class="brand">
       <h1>TOEIC 10~15분 모바일 학습</h1>
-      <div class="sub">Part 2 (LC) · Part 5 · Part 7 · 랜덤 세트 · 점수 기록 · 오답 복습</div>
+      <div class="sub">Part 2 (LC) · Part 5 · Part 7 · 파트별 10문제 · 점수 기록 · 오답 복습 · Paraphrase 단어장</div>
     </div>
     <div class="pill">
       <span class="muted tiny">오늘</span>
@@ -305,7 +323,7 @@ select, input[type="number"]{
   </div>
 
   <div class="grid">
-    <div class="card" id="studyCard">
+    <div class="card studyFlex" id="studyCard">
       <div class="row between">
         <div class="row">
           <span class="qtype" id="qType">-</span>
@@ -319,7 +337,7 @@ select, input[type="number"]{
 
       <div class="hr"></div>
 
-      <div class="qbox" id="qBox">
+      <div class="qbox qboxFixed" id="qBox">
         <p class="passage" id="passage" style="display:none;"></p>
         <p class="qtext" id="questionText">세트를 생성해 주세요.</p>
       </div>
@@ -330,14 +348,16 @@ select, input[type="number"]{
 
       <div class="hr"></div>
 
-      <div class="row between">
-        <button class="btn ghost" id="btnPrev" type="button" disabled>이전</button>
-        <div class="row" style="flex:1; min-width: 220px;">
-          <div class="progress" aria-label="진행률">
-            <div id="progressFill"></div>
+      <div class="navSticky">
+        <div class="row between">
+          <button class="btn ghost" id="btnPrev" type="button" disabled>이전</button>
+          <div class="row" style="flex:1; min-width: 220px;">
+            <div class="progress" aria-label="진행률">
+              <div id="progressFill"></div>
+            </div>
           </div>
+          <button class="btn primary" id="btnNext" type="button" disabled>다음</button>
         </div>
-        <button class="btn primary" id="btnNext" type="button" disabled>다음</button>
       </div>
 
       <div class="footerHint">
@@ -369,17 +389,18 @@ select, input[type="number"]{
           </select>
         </div>
         <div>
-          <div class="muted tiny" style="margin:0 0 6px 2px;">세트 구성(추천)</div>
+          <div class="muted tiny" style="margin:0 0 6px 2px;">세트 구성(파트별 10문제 연속)</div>
           <select id="setPreset" aria-label="세트 구성">
-            <option value="balanced" selected>밸런스(Part2 5문항, Part5 6문항, Part7 2문항)</option>
-            <option value="lcHeavy">LC 중심(Part2 8문항, Part5 4문항, Part7 1문항)</option>
-            <option value="rcHeavy">RC 중심(Part2 3문항, Part5 8문항, Part7 2문항)</option>
+            <option value="p2_10">Part 2 (LC) 10문제</option>
+            <option value="p5_10" selected>Part 5 10문제</option>
+            <option value="p7_10">Part 7 10문제</option>
+            <option value="full_30">풀세트(Part2 10 → Part5 10 → Part7 10)</option>
           </select>
         </div>
       </div>
       <div class="hr"></div>
       <div class="row">
-        <button class="btn primary full" id="btnStartSession" type="button">오늘의 랜덤 세트 시작</button>
+        <button class="btn primary full" id="btnStartSession" type="button">오늘의 세트 시작</button>
         <button class="btn full ghost" id="btnToggleTimer" type="button" disabled>타이머 시작</button>
         <button class="btn full ghost" id="btnResetTimer" type="button" disabled>타이머 리셋</button>
       </div>
@@ -404,6 +425,26 @@ select, input[type="number"]{
       <div class="footerHint">
         - “틀린 문제 복습”은 최근 오답 목록에서 랜덤으로 다시 내줍니다.<br>
         - 기록 초기화는 이 기기/브라우저에 저장된 데이터만 삭제합니다.
+      </div>
+    </div>
+
+    <div class="card" id="paraCard">
+      <h2>Paraphrase 단어장</h2>
+      <div class="muted tiny" style="margin:0 0 10px 0;">토익에서 자주 바뀌어 나오는 표현(동의/바꿔말하기) 모음</div>
+      <div class="formGrid">
+        <div>
+          <div class="muted tiny" style="margin:0 0 6px 2px;">검색</div>
+          <input id="paraSearch" type="text" placeholder="예) increase / purchase / postpone" autocomplete="off" />
+        </div>
+        <div class="row" style="align-items:flex-end;">
+          <button class="btn small ghost" id="btnParaRandom" type="button" title="랜덤 10개 보기">랜덤 10개</button>
+          <button class="btn small ghost" id="btnParaAll" type="button" title="전체 보기">전체</button>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div id="paraList" class="tiny" style="display:grid; gap:10px;"></div>
+      <div class="footerHint">
+        - 학습 팁: 지문/문제에서 한쪽 표현이 보이면, 같은 의미의 다른 표현을 바로 떠올리기
       </div>
     </div>
   </div>
@@ -465,7 +506,19 @@ select, input[type="number"]{
       { id: "p2_005", part: 2, prompt: "How often do you update the inventory list?", choices: ["Every Friday.", "In the storage area.", "Yes, it's accurate."], answer: 0 },
       { id: "p2_006", part: 2, prompt: "Why was the delivery rescheduled?", choices: ["Due to bad weather.", "At the loading dock.", "Yes, we scheduled it."], answer: 0 },
       { id: "p2_007", part: 2, prompt: "Can you send me the revised invoice?", choices: ["Sure, I’ll email it.", "It was expensive.", "At noon yesterday."], answer: 0 },
-      { id: "p2_008", part: 2, prompt: "Which train should I take to City Hall?", choices: ["Take the blue line.", "It was crowded.", "Yes, I can."], answer: 0 }
+      { id: "p2_008", part: 2, prompt: "Which train should I take to City Hall?", choices: ["Take the blue line.", "It was crowded.", "Yes, I can."], answer: 0 },
+      { id: "p2_009", part: 2, prompt: "Could you remind me to call the vendor?", choices: ["Of course—I'll message you at 2.", "No, the call was very long.", "At the vendor's office."], answer: 0 },
+      { id: "p2_010", part: 2, prompt: "Has the budget been finalized yet?", choices: ["Not yet—it’s still under review.", "Yes, it was a tight budget.", "At the end of the hallway."], answer: 0 },
+      { id: "p2_011", part: 2, prompt: "What time does the seminar begin?", choices: ["It starts at 9:30.", "It was very informative.", "At the convention center."], answer: 0 },
+      { id: "p2_012", part: 2, prompt: "Would you like me to print those documents?", choices: ["Yes, please—two copies.", "No, the printer is new.", "In the documents folder."], answer: 0 },
+      { id: "p2_013", part: 2, prompt: "Whose signature is missing on this form?", choices: ["The director's.", "Because it was urgent.", "Yes, I signed it yesterday."], answer: 0 },
+      { id: "p2_014", part: 2, prompt: "How did you hear about the opening?", choices: ["I saw it on your website.", "At the main entrance.", "Yes, I heard it clearly."], answer: 0 },
+      { id: "p2_015", part: 2, prompt: "Why don't we postpone the presentation?", choices: ["That might be best—the client isn't here yet.", "It's on the second slide.", "Yes, we presented it."], answer: 0 },
+      { id: "p2_016", part: 2, prompt: "Which file should I attach to the email?", choices: ["The revised contract.", "It's in the file cabinet.", "Yes, I can attach it."], answer: 0 },
+      { id: "p2_017", part: 2, prompt: "Do we have enough chairs for the workshop?", choices: ["I can bring a few more from storage.", "Yes, the workshop was fun.", "In the chairs section."], answer: 0 },
+      { id: "p2_018", part: 2, prompt: "Where can I park during the event?", choices: ["In the underground garage.", "Because parking is expensive.", "Yes, I parked there."], answer: 0 },
+      { id: "p2_019", part: 2, prompt: "Did you get a chance to check the figures?", choices: ["I did—I noticed a discrepancy.", "At the finance office.", "Yes, the chance was good."], answer: 0 },
+      { id: "p2_020", part: 2, prompt: "Who should I speak with about reimbursement?", choices: ["Try Accounting—they handle claims.", "At the reimbursement desk.", "Yes, you should speak."], answer: 0 }
     ],
     p5: [
       { id: "p5_001", part: 5, stem: "All visitors must ___ at the reception desk before entering.", choices: ["sign in", "to sign", "signing", "signed"], answer: 0, explain: "must + 동사원형" },
@@ -477,7 +530,27 @@ select, input[type="number"]{
       { id: "p5_007", part: 5, stem: "The meeting was postponed ___ a scheduling conflict.", choices: ["because", "because of", "so", "despite"], answer: 1, explain: "because of + 명사" },
       { id: "p5_008", part: 5, stem: "The brochure provides information about the hotel's ___ amenities.", choices: ["variety", "various", "vary", "variedly"], answer: 1, explain: "명사(amenities) 수식: 형용사 various" },
       { id: "p5_009", part: 5, stem: "If you have any questions, please contact our office ___ email.", choices: ["by", "at", "with", "for"], answer: 0, explain: "by email" },
-      { id: "p5_010", part: 5, stem: "The company will expand its operations to meet growing ___.", choices: ["demand", "demands", "demanding", "demanded"], answer: 0, explain: "growing demand(수요) 일반적으로 단수" }
+      { id: "p5_010", part: 5, stem: "The company will expand its operations to meet growing ___.", choices: ["demand", "demands", "demanding", "demanded"], answer: 0, explain: "growing demand(수요) 일반적으로 단수" },
+      { id: "p5_011", part: 5, stem: "The documents, ___ were submitted yesterday, still require the director's approval.", choices: ["that", "which", "what", "who"], answer: 1, explain: "콤마 뒤: which (비제한)" },
+      { id: "p5_012", part: 5, stem: "___ the new policy takes effect, employees will receive an updated handbook.", choices: ["Before", "Because", "Despite", "Unless"], answer: 0, explain: "시간: before" },
+      { id: "p5_013", part: 5, stem: "The applicant has experience in marketing, ___ in event planning.", choices: ["as well", "also", "as well as", "so"], answer: 2, explain: "A, as well as B" },
+      { id: "p5_014", part: 5, stem: "Ms. Park will attend the training session, ___ it is held online.", choices: ["provided that", "even though", "because of", "in order to"], answer: 0, explain: "provided that = ~라는 조건하에" },
+      { id: "p5_015", part: 5, stem: "The new printer, along with its accessories, ___ delivered this afternoon.", choices: ["is", "are", "were", "have"], answer: 0, explain: "주어: printer (단수)" },
+      { id: "p5_016", part: 5, stem: "The cafeteria will remain open until 8 P.M. ___ further notice.", choices: ["until", "by", "to", "for"], answer: 0, explain: "until further notice" },
+      { id: "p5_017", part: 5, stem: "The budget was revised to ___ for unexpected maintenance costs.", choices: ["account", "accounting", "accounts", "accountable"], answer: 0, explain: "account for" },
+      { id: "p5_018", part: 5, stem: "The candidate spoke so confidently that the committee was ___ impressed.", choices: ["high", "highly", "height", "higher"], answer: 1, explain: "부사 highly" },
+      { id: "p5_019", part: 5, stem: "Not until the final inspection ___ the building open to the public.", choices: ["will", "did", "was", "would"], answer: 2, explain: "도치: Not until + N + be/aux + S" },
+      { id: "p5_020", part: 5, stem: "Any employee ___ violates the safety guidelines may be subject to disciplinary action.", choices: ["who", "whom", "whose", "which"], answer: 0, explain: "사람: who" },
+      { id: "p5_021", part: 5, stem: "The shipment will be released only after the customs form has been ___ completed.", choices: ["proper", "properly", "property", "propriety"], answer: 1, explain: "부사 properly" },
+      { id: "p5_022", part: 5, stem: "The CEO insisted that the report ___ submitted by noon.", choices: ["be", "is", "was", "being"], answer: 0, explain: "가정/요구: insist that S (should) V" },
+      { id: "p5_023", part: 5, stem: "The receptionist asked the visitor to wait ___ the lobby until Mr. Chen arrived.", choices: ["in", "at", "on", "to"], answer: 0, explain: "in the lobby" },
+      { id: "p5_024", part: 5, stem: "The software update was delayed, ___ several users reported installation errors.", choices: ["since", "so that", "whereas", "unless"], answer: 0, explain: "이유: since" },
+      { id: "p5_025", part: 5, stem: "The workshop, ___ by an industry expert, focuses on negotiation skills.", choices: ["led", "leading", "lead", "to lead"], answer: 0, explain: "축약 관계절: led by" },
+      { id: "p5_026", part: 5, stem: "Applicants are requested to submit ___ references with their resumes.", choices: ["two", "second", "doubly", "twice"], answer: 0, explain: "수량 형용사 two" },
+      { id: "p5_027", part: 5, stem: "The accounting team is working to ensure that all invoices are ___ accurately.", choices: ["process", "processed", "processing", "processes"], answer: 1, explain: "수동: are processed" },
+      { id: "p5_028", part: 5, stem: "The company’s quarterly earnings were higher than analysts had ___.", choices: ["expect", "expects", "expected", "expecting"], answer: 2, explain: "had + p.p." },
+      { id: "p5_029", part: 5, stem: "Mr. Diaz is the only technician ___ can repair that model.", choices: ["who", "whom", "whose", "what"], answer: 0, explain: "사람: who" },
+      { id: "p5_030", part: 5, stem: "___ the replacement parts arrive, the machine will remain out of service.", choices: ["Until", "Despite", "Besides", "Whereas"], answer: 0, explain: "until" }
     ],
     p7: [
       {
@@ -526,6 +599,142 @@ Training sessions will be offered on Saturday mornings.`,
         choices: ["Every weekday morning", "Saturday mornings", "Next month only", "On Friday evenings"],
         answer: 1,
         explain: "마지막 문장"
+      },
+      {
+        id: "p7_004",
+        part: 7,
+        passage:
+`[Memo]
+
+To: All Staff
+From: Human Resources
+Subject: Parking Permit Renewal
+
+Annual parking permits expire on May 31. Employees who wish to renew their permits must complete the online form and submit a copy of their vehicle registration no later than May 20. Renewals received after the deadline will be processed on a space-available basis.`,
+        question: "What will happen if a renewal is submitted after May 20?",
+        choices: ["It will be rejected automatically.", "It will be processed only if spaces are available.", "It will be approved without a form.", "It will require an in-person interview."],
+        answer: 1,
+        explain: "마지막 문장: space-available basis"
+      },
+      {
+        id: "p7_005",
+        part: 7,
+        passage:
+`[Web Page]
+
+Greenwood Fitness Center
+
+- Members may reserve the studio for group classes up to two weeks in advance.
+- Reservations can be canceled without penalty if done at least 6 hours before the scheduled time.
+- A late cancellation fee applies otherwise.`,
+        question: "When can a member cancel without a penalty?",
+        choices: ["Anytime on the same day", "At least 6 hours before the class", "Only within two weeks of joining", "Only by calling the front desk"],
+        answer: 1,
+        explain: "두 번째 항목"
+      },
+      {
+        id: "p7_006",
+        part: 7,
+        passage:
+`[Schedule]
+
+New Employee Orientation (Room 402)
+9:00–9:30 Registration
+9:30–10:15 Company Policies
+10:30–11:30 Benefits Overview
+1:00–2:00 Workplace Safety
+
+Note: Employees must bring a photo ID to receive a building access badge.`,
+        question: "What should employees bring to obtain an access badge?",
+        choices: ["A completed registration form", "A photo ID", "A parking permit", "A laptop computer"],
+        answer: 1,
+        explain: "Note 문장"
+      },
+      {
+        id: "p7_007",
+        part: 7,
+        passage:
+`[Email]
+
+Hello Team,
+
+The client requested that we move the product demo to next Tuesday. However, the conference room is already booked in the morning. If the vendor can ship the updated samples by Friday, we can hold the demo at 2:00 P.M. Otherwise, we'll need to present using last month's units.
+
+Thanks,
+Ravi`,
+        question: "What is suggested if the updated samples do not arrive by Friday?",
+        choices: ["Cancel the product demo", "Use older units for the presentation", "Book a different room in the morning", "Ask the client to reschedule again"],
+        answer: 1,
+        explain: "마지막 문장"
+      },
+      {
+        id: "p7_008",
+        part: 7,
+        passage:
+`[Notice]
+
+Elevator B will be out of service from 6 A.M. to 11 A.M. on Wednesday for routine inspection. During this time, please use Elevator A or the stairwell. Deliveries to floors 10–15 should be scheduled after 11 A.M. when possible.`,
+        question: "What is recommended for deliveries to floors 10–15?",
+        choices: ["Use the stairwell only", "Schedule them after 11 A.M.", "Cancel them on Wednesday", "Move them to Elevator B"],
+        answer: 1,
+        explain: "마지막 문장"
+      },
+      {
+        id: "p7_009",
+        part: 7,
+        passage:
+`[Product Review]
+
+I purchased the NX300 headset last month. The sound quality is excellent and the battery lasts longer than advertised. The only drawback is that the ear pads are smaller than expected, so they may be uncomfortable for long meetings. Customer service responded quickly when I asked about replacement pads.`,
+        question: "What is indicated about the NX300 headset?",
+        choices: ["Its battery life is shorter than advertised.", "Its ear pads may not be comfortable for extended use.", "Customer service did not respond to questions.", "The sound quality is poor."],
+        answer: 1,
+        explain: "drawback 부분"
+      },
+      {
+        id: "p7_010",
+        part: 7,
+        passage:
+`[Advertisement]
+
+Grandview Hotel — Weekend Package
+
+Includes:
+- Two-night stay
+- Breakfast voucher for two
+- Late checkout (2 P.M.) upon request
+
+To receive the package price, reservations must be made online at least 48 hours before arrival.`,
+        question: "How can a guest qualify for the package price?",
+        choices: ["Request late checkout at check-in", "Reserve online at least 48 hours in advance", "Stay for at least three nights", "Call the hotel directly"],
+        answer: 1,
+        explain: "마지막 문장"
+      },
+      {
+        id: "p7_011",
+        part: 7,
+        passage:
+`[Text Message]
+
+Nora: Are you still coming to the branch this afternoon?
+Evan: I was, but the train is delayed. Can you start the customer briefing without me?
+Nora: Sure. I'll email you the notes afterward.`,
+        question: "What will Nora do?",
+        choices: ["Wait for Evan before starting", "Cancel the customer briefing", "Send Evan notes by email", "Drive Evan to the branch"],
+        answer: 2,
+        explain: "마지막 메시지"
+      },
+      {
+        id: "p7_012",
+        part: 7,
+        passage:
+`[Article]
+
+To reduce printing costs, many organizations have adopted digital approval workflows. Documents can be routed automatically to the appropriate managers, which helps prevent delays. However, staff training is essential to ensure that employees understand how to track the status of pending requests.`,
+        question: "What does the article imply is necessary for digital workflows to be effective?",
+        choices: ["A larger printing budget", "Additional managers", "Employee training", "A new office location"],
+        answer: 2,
+        explain: "마지막 문장: training is essential"
       }
     ]
   };
@@ -574,8 +783,68 @@ Training sessions will be offered on Saturday mornings.`,
     todayTotal: $("todayTotal"),
     wrongCount: $("wrongCount"),
     btnReviewWrong: $("btnReviewWrong"),
-    btnClearHistory: $("btnClearHistory")
+    btnClearHistory: $("btnClearHistory"),
+    paraSearch: $("paraSearch"),
+    btnParaRandom: $("btnParaRandom"),
+    btnParaAll: $("btnParaAll"),
+    paraList: $("paraList")
   };
+
+  // ---------- Paraphrase vocab ----------
+  const PARAPHRASE = [
+    { a: "increase", b: "rise / grow / go up" },
+    { a: "decrease", b: "decline / drop / fall" },
+    { a: "purchase", b: "buy / make a purchase" },
+    { a: "postpone", b: "put off / delay" },
+    { a: "cancel", b: "call off" },
+    { a: "assist", b: "help / provide support" },
+    { a: "contact", b: "get in touch with / reach" },
+    { a: "confirm", b: "verify / double-check" },
+    { a: "notify", b: "inform / let someone know" },
+    { a: "require", b: "need / be necessary" },
+    { a: "recommend", b: "suggest" },
+    { a: "available", b: "in stock / on hand" },
+    { a: "complimentary", b: "free of charge" },
+    { a: "submit", b: "turn in / hand in" },
+    { a: "complete", b: "fill out / finish" },
+    { a: "additional", b: "extra / further" },
+    { a: "approximately", b: "about / around" },
+    { a: "frequently", b: "often / regularly" },
+    { a: "immediately", b: "right away / at once" },
+    { a: "in advance", b: "ahead of time" },
+    { a: "as a result", b: "therefore / consequently" },
+    { a: "due to", b: "because of" },
+    { a: "in order to", b: "to" },
+    { a: "in the meantime", b: "meanwhile" },
+    { a: "be responsible for", b: "be in charge of" },
+    { a: "provide", b: "offer / supply" },
+    { a: "reduce costs", b: "cut expenses" },
+    { a: "meeting", b: "conference / session" },
+    { a: "reserve", b: "book" },
+    { a: "relocate", b: "move" }
+  ];
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function renderParaphrase(list) {
+    if (!el.paraList) return;
+    const items = (list || []).slice(0, 80);
+    if (!items.length) {
+      el.paraList.innerHTML = `<div class="muted">검색 결과가 없어요.</div>`;
+      return;
+    }
+    el.paraList.innerHTML = items.map(x => (
+      `<div class="stat" style="padding:12px;">
+        <div style="font-weight:900;">${escapeHTML(x.a)}</div>
+        <div class="muted" style="margin-top:6px;">= ${escapeHTML(x.b)}</div>
+      </div>`
+    )).join("");
+  }
+  function filterParaphrase(q) {
+    const t = (q || "").trim().toLowerCase();
+    if (!t) return PARAPHRASE;
+    return PARAPHRASE.filter(x => `${x.a} ${x.b}`.toLowerCase().includes(t));
+  }
 
   // ---------- Timer ----------
   function setTimerMinutes(min) {
@@ -624,6 +893,30 @@ Training sessions will be offered on Saturday mornings.`,
   function canSpeak() {
     return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
   }
+  let bestVoice = null;
+  function chooseBestEnglishVoice(voices) {
+    const en = (voices || []).filter(v => (v.lang || "").toLowerCase().startsWith("en"));
+    if (!en.length) return null;
+    const score = (v) => {
+      const name = (v.name || "").toLowerCase();
+      const lang = (v.lang || "").toLowerCase();
+      let s = 0;
+      if (lang === "en-us") s += 6;
+      if (name.includes("natural") || name.includes("neural")) s += 10;
+      if (name.includes("online")) s += 3;
+      if (name.includes("microsoft")) s += 4;
+      if (name.includes("google")) s += 4;
+      if (v.localService) s += 1;
+      return s;
+    };
+    return en.slice().sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  function refreshVoices() {
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      bestVoice = chooseBestEnglishVoice(voices);
+    } catch { /* ignore */ }
+  }
   function speakEnglish(text) {
     if (!canSpeak()) {
       toast("이 브라우저는 음성 재생(TTS)을 지원하지 않아요.");
@@ -631,9 +924,11 @@ Training sessions will be offered on Saturday mornings.`,
     }
     try {
       window.speechSynthesis.cancel();
+      refreshVoices();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
-      u.rate = 0.95;
+      if (bestVoice) u.voice = bestVoice;
+      u.rate = 0.92;
       u.pitch = 1.0;
       u.volume = 1.0;
       window.speechSynthesis.speak(u);
@@ -671,29 +966,49 @@ Training sessions will be offered on Saturday mornings.`,
   }
 
   // ---------- Session generation ----------
-  function presetCounts(preset) {
-    if (preset === "lcHeavy") return { p2: 8, p5: 4, p7: 1 };
-    if (preset === "rcHeavy") return { p2: 3, p5: 8, p7: 2 };
-    return { p2: 5, p5: 6, p7: 2 }; // balanced
+  function ensureDayUsage() {
+    const t = ensureToday();
+    t.usedIds ??= [];
+    if (t.usedIds.length > 250) t.usedIds = t.usedIds.slice(-250);
+    return t;
   }
+  function pickUniqueAvoidingUsed(arr, n, usedSet) {
+    const candidates = arr.filter(q => !usedSet.has(q.id));
+    const picked = pickRandom(candidates.length ? candidates : arr, n);
+    picked.forEach(q => usedSet.add(q.id));
+    return picked;
+  }
+  function buildSetFromPreset(preset) {
+    const day = ensureDayUsage();
+    const used = new Set(day.usedIds || []);
 
-  function buildSetFromBank(counts) {
-    const set = [
-      ...pickRandom(BANK.p2, counts.p2).map(q => ({ ...q, _type: "p2" })),
-      ...pickRandom(BANK.p5, counts.p5).map(q => ({ ...q, _type: "p5" })),
-      ...pickRandom(BANK.p7, counts.p7).map(q => ({ ...q, _type: "p7" }))
-    ];
-    // 섞어서 파트가 번갈아 나오게
-    return pickRandom(set, set.length);
+    let set = [];
+    if (preset === "p2_10") {
+      set = pickUniqueAvoidingUsed(BANK.p2, 10, used).map(q => ({ ...q, _type: "p2" }));
+    } else if (preset === "p5_10") {
+      set = pickUniqueAvoidingUsed(BANK.p5, 10, used).map(q => ({ ...q, _type: "p5" }));
+    } else if (preset === "p7_10") {
+      set = pickUniqueAvoidingUsed(BANK.p7, 10, used).map(q => ({ ...q, _type: "p7" }));
+    } else {
+      // full_30: 파트별로 10문제씩 "연속" 출제
+      set = [
+        ...pickUniqueAvoidingUsed(BANK.p2, 10, used).map(q => ({ ...q, _type: "p2" })),
+        ...pickUniqueAvoidingUsed(BANK.p5, 10, used).map(q => ({ ...q, _type: "p5" })),
+        ...pickUniqueAvoidingUsed(BANK.p7, 10, used).map(q => ({ ...q, _type: "p7" }))
+      ];
+    }
+
+    day.usedIds = Array.from(used);
+    saveStore(store);
+    return set;
   }
 
   function startNewSession() {
     const minutes = Number(el.minutesSelect.value || "12");
     setTimerMinutes(minutes);
 
-    const counts = presetCounts(el.setPreset.value);
     state.mode = "session";
-    state.set = buildSetFromBank(counts);
+    state.set = buildSetFromPreset(el.setPreset.value);
     state.idx = 0;
     state.answered = {};
     state.wrongInSet = new Set();
@@ -707,7 +1022,7 @@ Training sessions will be offered on Saturday mornings.`,
     el.btnResetTimer.disabled = false;
     el.btnNext.disabled = false;
     el.btnPrev.disabled = false;
-    toast("랜덤 세트를 생성했어요. 타이머를 켜고 시작해요.");
+    toast("세트를 생성했어요. 타이머를 켜고 시작해요.");
     render();
   }
 
@@ -883,7 +1198,7 @@ Training sessions will be offered on Saturday mornings.`,
   el.btnSpeak.addEventListener("click", () => {
     const q = currentQ();
     if (!q || q._type !== "p2") return;
-    const text = `${q.prompt} ... A. ${q.choices[0]} ... B. ${q.choices[1]} ... C. ${q.choices[2]}`;
+    const text = `${q.prompt}  Choice A: ${q.choices[0]}.  Choice B: ${q.choices[1]}.  Choice C: ${q.choices[2]}.`;
     speakEnglish(text);
   });
 
@@ -947,10 +1262,30 @@ Training sessions will be offered on Saturday mornings.`,
   updateScoreUI();
   renderTimer();
   render();
+  renderParaphrase(PARAPHRASE);
+
+  if (el.paraSearch) {
+    el.paraSearch.addEventListener("input", () => renderParaphrase(filterParaphrase(el.paraSearch.value)));
+  }
+  if (el.btnParaRandom) {
+    el.btnParaRandom.addEventListener("click", () => renderParaphrase(pickRandom(PARAPHRASE, Math.min(10, PARAPHRASE.length))));
+  }
+  if (el.btnParaAll) {
+    el.btnParaAll.addEventListener("click", () => {
+      if (el.paraSearch) el.paraSearch.value = "";
+      renderParaphrase(PARAPHRASE);
+    });
+  }
 
   // 유저가 첫 클릭 전에 음성 재생 버튼을 눌러도 안내
   if (!canSpeak()) {
     toast("안내: 이 브라우저는 LC 음성(TTS) 기능이 제한될 수 있어요.");
+  }
+
+  // Windows/Edge에서 voice 목록이 늦게 로드되는 경우 대응
+  if (canSpeak()) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = () => refreshVoices();
   }
 })();
 </script>
